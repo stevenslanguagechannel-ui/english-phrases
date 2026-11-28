@@ -159,6 +159,10 @@ a.card.mastered b::after { content: " ★"; color: #d4a017; }
 .dr-in.inline { display: inline-block; width: min(100%, 14rem); padding: 4px 10px; }
 .dr-in:focus { outline: none; border-color: var(--accent); }
 textarea.dr-in { resize: vertical; line-height: 1.45; }
+.dr-built button, .dr-words button { touch-action: none; user-select: none; -webkit-user-select: none; }
+.dr-built button.dragging, .dr-words button.dragging { opacity: .45; pointer-events: none; }
+.dr-heard { margin-top: .8rem; line-height: 1.5; }
+.dr-heard mark { background: #d9ecd9; color: inherit; padding: 0 .15em; border-radius: 3px; font-weight: 700; }
 .dr-hint { font-family: var(--font-fun); font-size: 1.15rem; letter-spacing: .05em; color: var(--accent); }
 .dr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .dr-actions .btn { margin: 0; }

@@ -7,6 +7,7 @@
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const canSpeak = 'speechSynthesis' in window;
   const canRecord = !!(navigator.mediaDevices && window.MediaRecorder);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;   // Chrome, Edge, Safari: turns the answer into words to check
   let speakOn = true; try { speakOn = localStorage.getItem('hwe-speak') !== 'off'; } catch (e) {}
 
   function lev(a, b) {
@@ -134,12 +135,13 @@
       + '<textarea class="dr-in" rows="3" autocapitalize="off" spellcheck="false" aria-label="Corrected sentence">' + esc(d.fx.w) + '</textarea>';
     if (it.type === 'order') {
       it.words = d.ex.split(' '); let mix; do mix = shuffle(it.words.map((w, i) => i)); while (mix.length > 2 && mix.every((v, i) => v === i));
-      body = '<p class="dr-help">Tap the words in the right order.</p><p class="dr-mean">' + esc(d.mean) + '</p><div class="dr-built" aria-live="polite"></div><div class="dr-words">'
+      body = '<p class="dr-help">Tap the words in the right order. Drag a word to move it.</p><p class="dr-mean">' + esc(d.mean) + '</p><div class="dr-built" aria-live="polite"></div><div class="dr-words">'
         + mix.map(i => '<button type="button" data-w="' + i + '">' + esc(it.words[i]) + '</button>').join('') + '</div>';
     }
     if (it.type === 'speak') body = '<p class="dr-help">Listen, then answer out loud in 2–3 sentences. Use <b>' + esc(d.p) + '</b>.</p>'
       + '<p class="dr-q">' + esc(d.q) + ' <button class="icon" type="button" data-say aria-label="Hear the question">🔊</button></p>'
-      + '<div class="dr-rec">' + (canRecord ? '<button class="btn" type="button" data-rec>● Record</button><audio controls hidden></audio>' : '<p class="dr-help">Say your answer out loud now.</p>') + '</div>';
+      + '<div class="dr-rec">' + (canRecord ? '<button class="btn" type="button" data-rec>● Record</button><audio controls hidden></audio>' : '<p class="dr-help">Say your answer out loud now.</p>') + '</div>'
+      + '<p class="dr-heard" hidden></p>';
     const typed = it.type === 'say' || it.type === 'form' || it.type === 'fix';
     app.innerHTML = bar() + '<div class="dr-card"><p class="dr-type">' + NAMES[it.type] + '</p>' + body
       + '<div class="dr-actions">' + (it.type === 'say' ? '<button class="btn ghost" type="button" data-hint>Hint</button>' : '')
@@ -160,16 +162,36 @@
     const b = app.querySelector('[data-go]'); b.focus(); b.onclick = () => { HWE.practised(it.s); R.n++; next(); };
   }
   function hint(it) {
+    if (it.hint) { result(it, false, 'You asked for the answer, so this one comes back at the end of the round.'); return; }
     it.hint++;
     const h = app.querySelector('.dr-hint'), words = it.d.p.replace(/\([^)]*\)/g, '…').split(/\s+/);
     h.hidden = false;
     h.textContent = 'Hint: ' + words.map(w => w === '…' ? '…' : it.hint > 1 ? w : w[0] + '_'.repeat(Math.max(0, w.length - 1))).join(' ');
-    if (it.hint > 1) app.querySelector('[data-hint]').disabled = true;
+    app.querySelector('[data-hint]').textContent = 'Show answer';
   }
+  // Tap a word to move it into (or back out of) the sentence; drag a word to put it anywhere in the sentence.
   function order(it) {
     const built = app.querySelector('.dr-built'), pool = app.querySelector('.dr-words');
-    pool.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; built.appendChild(b); };
-    built.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; pool.appendChild(b); };
+    let drag = null, dragged = false;
+    pool.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || dragged) return; built.appendChild(b); };
+    built.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || dragged) return; pool.appendChild(b); };
+    const down = e => { const b = e.target.closest('button'); if (!b || b.disabled || e.button > 0) return; drag = { b, x: e.clientX, y: e.clientY, on: false }; dragged = false; };
+    pool.onpointerdown = down; built.onpointerdown = down;
+    const move = e => {
+      if (!drag || !app.contains(drag.b)) return;
+      if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.on = true; drag.b.classList.add('dragging'); e.preventDefault();
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      if (!el) return;
+      const over = el.closest('.dr-built button');
+      if (over && over !== drag.b) {
+        const r = over.getBoundingClientRect(), after = e.clientY > r.bottom || (e.clientY >= r.top && e.clientX > r.left + r.width / 2);
+        built.insertBefore(drag.b, after ? over.nextSibling : over);
+      } else if (!over && el.closest('.dr-built') && drag.b.parentNode !== built) built.appendChild(drag.b);
+      else if (el.closest('.dr-words') && drag.b.parentNode !== pool) pool.appendChild(drag.b);
+    };
+    const up = () => { if (drag && drag.on) { drag.b.classList.remove('dragging'); dragged = true; setTimeout(() => dragged = false, 0); } drag = null; };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
   }
   function say(text) {
     if (!canSpeak) return;
@@ -177,6 +199,33 @@
     const u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang));
     u.voice = v.find(v => /en.(GB|US)/i.test(v.lang) && /natural|google|samantha|daniel|serena/i.test(v.name)) || v[0] || null;
     u.lang = (u.voice && u.voice.lang) || 'en-GB'; u.rate = .95; speechSynthesis.speak(u);
+  }
+  // Did the spoken answer use the phrase, in any form? Contractions are opened up first ("it's down" = "it is down"),
+  // and a note in brackets at the end of the phrase ("be down (website or network)") isn't required.
+  function heardPhrase(d, text) {
+    const x = norm(text).replace(/'s\b/g, ' is').replace(/'re\b/g, ' are').replace(/'m\b/g, ' am').replace(/n't\b/g, ' not').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will');
+    for (const p of [d.p, d.p.replace(/\s*\([^)]*\)\s*$/, '')]) { const m = x.match(pattern(p)); if (m) return { x, m: m[0].trim() }; }
+    return { x, m: '' };
+  }
+  function listen(it, heardEl) {
+    if (!SR) return null;
+    const sr = new SR(); let text = '';
+    sr.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-US'; sr.continuous = true; sr.interimResults = true;
+    sr.onresult = e => { text = [...e.results].map(r => r[0].transcript).join(' '); heardEl.hidden = false; heardEl.innerHTML = '<small>I hear:</small> ' + esc(text); };
+    sr.onerror = () => {};
+    try { sr.start(); } catch (e) { return null; }
+    return { stop: done => { sr.onend = () => done(text); try { sr.stop(); } catch (e) { done(text); } } };
+  }
+  function judgeSpoken(it, text) {
+    const d = it.d, el = app.querySelector('.dr-heard');
+    if (!norm(text)) { el.hidden = false; el.innerHTML = 'I couldn\'t hear any words. Check the microphone and record again.'; return; }
+    const h = heardPhrase(d, text);
+    if (h.m) {
+      el.hidden = false; el.innerHTML = '<small>You said:</small> ' + esc(h.x).replace(esc(h.m), '<mark>' + esc(h.m) + '</mark>');
+      result(it, true, 'You used <b>' + esc(d.p) + '</b>. Compare with the example: <span class="example">' + esc(d.mo) + '</span>');
+    } else {
+      el.hidden = false; el.innerHTML = '<small>You said:</small> ' + esc(text) + '<br><b>I didn\'t hear “' + esc(d.p) + '”.</b> Record again and use it.';
+    }
   }
   function speak(it) {
     const d = it.d;
@@ -190,8 +239,10 @@
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           mr = new MediaRecorder(stream); chunks = [];
+          const ear = listen(it, app.querySelector('.dr-heard'));
           mr.ondataavailable = e => chunks.push(e.data);
-          mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); const a = app.querySelector('audio'); a.src = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType })); a.hidden = false; rec.textContent = '● Record again'; rec.classList.remove('on'); };
+          mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); const a = app.querySelector('audio'); a.src = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType })); a.hidden = false; rec.textContent = '● Record again'; rec.classList.remove('on');
+            if (ear) ear.stop(text => judgeSpoken(it, text)); };
           mr.start(); rec.textContent = '■ Stop'; rec.classList.add('on');
         } catch (e) { rec.outerHTML = '<p class="dr-help">No microphone, so say your answer out loud.</p>'; }
       };
@@ -202,7 +253,7 @@
         + '<p class="dr-help">Did you use <b>' + esc(d.p) + '</b> correctly and naturally?</p><div class="dr-actions"><button class="btn" type="button" data-yes>Yes, I did</button><button class="btn ghost" type="button" data-no>Not yet</button></div>';
       fb.querySelector('[data-say2]').onclick = () => say(d.mo);
       app.querySelector('[data-reveal]').hidden = true;
-      fb.querySelector('[data-yes]').onclick = () => result(it, true, '');
+      fb.querySelector('[data-yes]').onclick = () => { result(it, true, ''); R.n++; next(); };
       fb.querySelector('[data-no]').onclick = () => result(it, false, '');
     };
   }
@@ -214,7 +265,7 @@
       verdict = norm(got.join(' ')) === norm(it.words.join(' ')) ? 'ok' : 'no';
     } else {
       verdict = judge(it, app.querySelector('.dr-in').value);
-      if (verdict === null) return;
+      if (verdict === null) { const fb = app.querySelector('.dr-fb'); fb.hidden = false; fb.className = 'dr-fb'; fb.innerHTML = '<p>Type your answer first' + (it.type === 'say' ? ', or press Hint.' : '.') + '</p>'; return; }
       if (verdict === 'same') { const fb = app.querySelector('.dr-fb'); fb.hidden = false; fb.className = 'dr-fb'; fb.innerHTML = '<p>That is the sentence with the mistake. Change something first.</p>'; return; }
     }
     result(it, verdict !== 'no', verdict === 'typo' ? 'Nearly perfect: check the spelling.' : '');
@@ -234,13 +285,13 @@
     if (ok) { pts = Math.max(2, 10 - 3 * it.hint + (secs < 15 ? 2 : 0)); R.combo++; if (R.combo % 5 === 0) pts += 5; if (!retry) R.right++; }
     else R.combo = 0;
     if (!retry) { R.score += pts; R.asked++; }
-    if (!R.graded.has(it.s) && !retry) { R.graded.add(it.s); HWE.grade(it.s, ok); }
+    if (!R.graded.has(it.s) && !retry) { R.graded.add(it.s); HWE.grade(it.s, ok && !it.hint); }
     if (ok && !it.hint && !retry) { const before = HWE.level(HWE.get(it.s)); const l = HWE.master(it.s, it.type); if (l > before) R.up[it.s] = l; }
     else HWE.practised(it.s);
     if (!ok && !retry) { R.q.push({ ...it }); R.retried.add(R.q.length - 1); }
     const fb = app.querySelector('.dr-fb'); fb.hidden = false; fb.className = 'dr-fb ' + (ok ? 'ok' : 'no');
     const ans = answer(it);
-    fb.innerHTML = '<p class="dr-verdict">' + (ok ? 'Correct! ' + (pts && !retry ? '+' + pts : '') : 'Not quite.') + '</p>' + (note ? '<p>' + note + '</p>' : '')
+    fb.innerHTML = '<p class="dr-verdict">' + (ok ? (it.hint ? 'Correct, with a hint. ' : 'Correct! ') + (pts && !retry ? '+' + pts : '') : 'Not quite.') + '</p>' + (note ? '<p>' + note + '</p>' : '')
       + (!ok && ans ? '<p>Answer: ' + (it.type === 'say' ? '<b>' + esc(ans) + '</b>' : ans) + '</p>' : ok && it.type === 'fix' ? '<p>' + ans + '</p>' : '')
       + (!ok ? '<p class="dr-help"><b>' + esc(d.p) + '</b>: ' + esc(d.mean) + (retry ? '' : ' It comes back at the end of this round.') + ' <a href="phrase/' + it.s + '.html" target="_blank" rel="noopener">Open the lesson</a></p>' : '')
       + (!ok && it.type !== 'order' && it.type !== 'speak' ? '<button class="linkish" type="button" data-mine>I think mine was right</button>' : '')
@@ -249,7 +300,6 @@
     nb.onclick = () => { R.n++; next(); };
     const mine = fb.querySelector('[data-mine]');
     if (mine) mine.onclick = () => { R.q.pop(); R.retried.delete(R.q.length); R.combo = 1; R.score += 6; R.right++; HWE.grade(it.s, true); HWE.master(it.s, it.type); mine.outerHTML = '<p class="dr-help">Counted as right. Thanks!</p>'; };
-    if (ok && it.type === 'speak') { R.n++; next(); }
   }
   function end() {
     clearInterval(R.tick);
