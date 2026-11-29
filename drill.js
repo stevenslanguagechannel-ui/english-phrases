@@ -229,8 +229,7 @@
   }
   function speak(it) {
     const d = it.d;
-    app.querySelector('[data-say]').onclick = () => say(d.q);
-    setTimeout(() => say(d.q), 300);
+    app.querySelector('[data-say]').onclick = () => say(d.q);   // the computer voice only when asked (user, 2026-11-29: no auto voice)
     const rec = app.querySelector('[data-rec]');
     if (rec) {
       let mr, chunks = [];

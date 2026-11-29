@@ -161,6 +161,14 @@ a.card.mastered b::after { content: " ★"; color: #d4a017; }
 textarea.dr-in { resize: vertical; line-height: 1.45; }
 .dr-built button, .dr-words button { touch-action: none; user-select: none; -webkit-user-select: none; }
 .dr-built button.dragging, .dr-words button.dragging { opacity: .45; pointer-events: none; }
+.chat strong, .example strong, .model strong { font-weight: 800; }
+.changes ul { list-style: none; padding: 0; margin: .4rem 0 1.2rem; }
+.changes li { padding: .45rem 0; border-bottom: 1px solid var(--line, #e6e1d6); }
+.changes .lab { display: inline-block; min-width: 7.5rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.changes b { background: #d9ecd9; padding: 0 .15em; border-radius: 3px; }
+.ex.speak mark { background: #d9ecd9; color: inherit; font-weight: 700; padding: 0 .15em; border-radius: 3px; }
+.ex.speak .fb small { display: block; margin-top: .3rem; }
+.ex.speak [data-sp].on { background: #b3412e; border-color: #b3412e; }
 .dr-heard { margin-top: .8rem; line-height: 1.5; }
 .dr-heard mark { background: #d9ecd9; color: inherit; padding: 0 .15em; border-radius: 3px; font-weight: 700; }
 .ex .opt.right span { color: #2f6b3f; font-weight: 700; }
@@ -198,3 +206,31 @@ button.linkish { font: inherit; font-size: .9rem; background: none; border: 0; c
 .promo .btn { text-decoration: none; display: inline-block; }
 .promo .url { display: none; }
 @media print { .promo { display: flex !important; break-inside: avoid; border: 1px solid #999; } .promo .btn { display: none; } .promo .url { display: block; font-weight: 700; } }
+
+.tk-stage { display: flex; gap: 16px; align-items: flex-end; margin: 8px 0 16px; }
+.tk-st { width: 140px; height: auto; flex: none; border-radius: 16px; }
+.tk-bubble { position: relative; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; font: 700 1.2rem/1.4 var(--font-fun); margin-bottom: 40px; }
+.tk-bubble::after { content: ""; position: absolute; left: -12px; bottom: 18px; border: 10px solid transparent; border-right-color: var(--line); border-left: 0; }
+.tk-bubble small { display: block; font: 700 .8rem var(--font-body, inherit); text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin-bottom: 4px; }
+.tk-bubble .icon { font-size: 1rem; }
+.tk-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.tk-cue { border: 2px dashed var(--line); border-radius: 12px; padding: .7rem 1rem; margin-bottom: .8rem; }
+.tk-cue small { display: block; font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.tk-cue ul { margin: .3rem 0 0; padding-left: 1.1rem; } .tk-cue li { margin: .2rem 0; font-size: 1.05rem; }
+.tk-use b { font-size: 1.15rem; } .tk-use small { display: block; color: var(--muted); }
+.tk-type { width: 100%; box-sizing: border-box; font: 1.05rem/1.45 inherit; padding: .7rem .8rem; border: 2px solid var(--line); border-radius: 12px; background: #fff; resize: vertical; margin-top: .6rem; }
+.tk-type:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.tk-panel .linkish { background: none; border: 0; padding: 0; margin-top: .6rem; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; }
+.tk-ex { background: #f4f1ea; border-radius: 12px; padding: .7rem .9rem; } .tk-ex small { display: block; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.tk-heard { min-height: 3em; font-size: 1.05rem; }
+.tk-meter { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .tk-meter span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s; }
+.tk-said small { display: block; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.tk-said mark { background: #d9ecd9; color: inherit; font-weight: 700; padding: 0 .15em; border-radius: 3px; }
+.tk-notes { padding-left: 1.1rem; } .tk-notes li { margin: .35rem 0; }
+.tk-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .tk-actions .btn { text-decoration: none; }
+.btn.big { font-size: 1.15rem; padding: .8rem 1.6rem; } .btn.on { background: #b3412e; border-color: #b3412e; }
+.tk-help { color: var(--muted); font-size: .9rem; }
+.talk-card { display: flex; gap: 16px; align-items: center; border: 2px solid var(--accent); border-radius: 16px; padding: 16px; margin: 24px 0 8px; background: var(--surface); text-decoration: none; color: inherit; }
+.talk-card small { display: block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.talk-card img { width: 80px; border-radius: 12px; } .talk-card b { display: block; font: 700 1.25rem/1.25 var(--font-fun); } .talk-card p { margin: 2px 0 8px; color: var(--ink-2); }
+@media (max-width: 520px) { .tk-st { width: 96px; } .tk-bubble { font-size: 1.05rem; margin-bottom: 24px; } }
