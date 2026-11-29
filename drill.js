@@ -101,7 +101,7 @@
       + (m.best ? '<span><b>' + m.best + '</b>best score</span>' : '') + '</div>'
       + '<button class="btn big" type="button" data-start>Start</button></div>'
       + '<h2 class="sec">Or drill a topic</h2><div class="chips dr-topics">' + TOPICS.map(t => '<button type="button" data-topic="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>'
-      + (canSpeak ? '<label class="dr-opt"><input type="checkbox" data-speakopt' + (speakOn ? ' checked' : '') + '> Speaking drills (uses your microphone, nothing is uploaded)</label>' : '');
+      + (canSpeak ? '<label class="dr-opt"><input type="checkbox" data-speakopt' + (speakOn ? ' checked' : '') + '> Speaking drills (uses your microphone; we never receive or store your audio)</label>' : '');
     app.querySelector('[data-start]').onclick = () => play(null);
     app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => play(b.dataset.topic));
     const so = app.querySelector('[data-speakopt]');

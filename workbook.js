@@ -17,7 +17,8 @@ document.querySelectorAll('.ex').forEach(ex => {
     if (picked && ex.dataset.slug) { HWE.practised(ex.dataset.slug); HWE.paint(); }
     if (!picked) { fb.className = 'fb'; fb.textContent = 'Choose or type an answer first.'; return; }
     fb.className = 'fb ' + (ok ? 'ok' : 'no');
-    fb.innerHTML = (ok ? 'Correct! ' : 'Not quite. ') + (ex.dataset.explain ? '<small>' + ex.dataset.explain + '</small>' : '');
+    fb.textContent = ok ? 'Correct! ' : 'Not quite. ';
+    if (ex.dataset.explain) { const sm = document.createElement('small'); sm.textContent = ex.dataset.explain; fb.appendChild(sm); }
     // one try only: lock the question and show which option was right
     ex.querySelectorAll('input').forEach(i => i.disabled = true);
     btn.disabled = true;

@@ -49,7 +49,7 @@
   }
   function home() {
     scene('hello', '<b>Hi, I\'m Steventeacher!</b> I\'ll write you ' + N + ' questions. Answer each one out loud in 2–3 sentences, and try to use the phrase I give you.',
-      (SR && canMic ? '<div class="tk-actions"><button class="btn big" type="button" data-start>Start talking</button></div><p class="tk-help">You\'ll need a microphone. Your browser turns your voice into text to check it; nothing is saved by us.</p>'
+      (SR && canMic ? '<div class="tk-actions"><button class="btn big" type="button" data-start>Start talking</button></div><p class="tk-help">You\'ll need a microphone. Your browser turns your speech into text (Chrome uses Google\'s speech service for this). We never receive or store your audio.</p>'
                     : '<div class="tk-actions"><button class="btn big" type="button" data-start>Start</button></div><p class="tk-help">This browser can\'t check speech, so you\'ll type your answers. For speaking practice, open this page in Chrome, Edge or Safari.</p>'));
     const b = app.querySelector('[data-start]'); if (b) b.onclick = start;
   }
