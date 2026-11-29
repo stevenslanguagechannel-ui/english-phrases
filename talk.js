@@ -47,6 +47,12 @@
   function scene(pose, bubble, rest) {
     app.innerHTML = '<div class="tk-stage"><img class="tk-st" src="img/st-' + pose + '.png" alt="Steventeacher"><div class="tk-bubble">' + bubble + '</div></div><div class="tk-panel">' + rest + '</div>';
   }
+  // the question's cue card: stays on screen while they speak, so they don't have to remember it
+  function card(d) {
+    return S.follow ? '<p class="tk-help">Keep going: answer in 2–3 sentences.</p>'
+      : (d.cu ? '<div class="tk-cue"><small>You should say:</small><ul>' + d.cu.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '')
+        + '<p class="tk-use">Try to use <b>' + esc(d.p) + '</b><small>' + esc(d.mean) + '</small></p>';
+  }
   function home() {
     scene('hello', '<b>Hi, I\'m Steventeacher!</b> I\'ll write you ' + N + ' questions. Answer each one out loud in 2–3 sentences, and try to use the phrase I give you.',
       (SR && canMic ? '<div class="tk-actions"><button class="btn big" type="button" data-start>Start talking</button></div><p class="tk-help">You\'ll need a microphone. Your browser turns your speech into text (Chrome uses Google\'s speech service for this). We never receive or store your audio.</p>'
@@ -62,10 +68,7 @@
   function ask() {
     const d = S.picks[S.i], q = S.follow ? shuffle(FOLLOW.slice())[0] : d.q;
     S.q = q;
-    scene('ask', (S.follow ? '' : '<small>Question ' + (S.i + 1) + ' of ' + N + '</small>') + esc(q),
-      (S.follow ? '<p class="tk-help">Keep going: answer in 2–3 sentences.</p>'
-        : (d.cu ? '<div class="tk-cue"><small>You should say:</small><ul>' + d.cu.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '')
-          + '<p class="tk-use">Try to use <b>' + esc(d.p) + '</b><small>' + esc(d.mean) + '</small></p>')
+    scene('ask', (S.follow ? '' : '<small>Question ' + (S.i + 1) + ' of ' + N + '</small>') + esc(q), card(d)
       + (SR && canMic ? '<div class="tk-actions"><button class="btn big" type="button" data-mic>🎤 Answer</button></div><button class="linkish" type="button" data-typeit>Can\'t talk right now? Type instead</button>' : '')
       + '<div class="tk-typing"' + (SR && canMic ? ' hidden' : '') + '><textarea class="tk-type" rows="4" placeholder="Type your answer…" aria-label="Your answer"></textarea>'
       + '<div class="tk-actions"><button class="btn" type="button" data-send>Send</button></div></div>');
@@ -79,7 +82,7 @@
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { scene('listen', 'I can\'t hear you: the microphone is blocked.', '<p class="tk-help">Allow the microphone for this site, then press Answer again.</p><div class="tk-actions"><button class="btn" type="button" data-again>Try again</button></div>'); app.querySelector('[data-again]').onclick = ask; return; }
     const d = S.picks[S.i], T = { text: '', t0: performance.now(), pauses: [], spoke: 0 };
-    scene('listen', 'I\'m listening…', '<p class="tk-heard" aria-live="polite"></p><p class="tk-meter"><span></span></p><div class="tk-actions"><button class="btn big on" type="button" data-stop>■ Stop</button></div>');
+    scene('listen', '<small>I\'m listening…</small>' + esc(S.q), card(d) + '<p class="tk-heard" aria-live="polite"></p><p class="tk-meter"><span></span></p><div class="tk-actions"><button class="btn big on" type="button" data-stop>■ Stop</button></div>');
     const heard = app.querySelector('.tk-heard'), bar = app.querySelector('.tk-meter span');
     // the mic level: speech vs silence every animation frame, noise floor learned as we go
     const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(), buf = new Float32Array(1024);
