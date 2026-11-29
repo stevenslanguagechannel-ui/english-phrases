@@ -18,6 +18,13 @@ document.querySelectorAll('.ex').forEach(ex => {
     if (!picked) { fb.className = 'fb'; fb.textContent = 'Choose or type an answer first.'; return; }
     fb.className = 'fb ' + (ok ? 'ok' : 'no');
     fb.innerHTML = (ok ? 'Correct! ' : 'Not quite. ') + (ex.dataset.explain ? '<small>' + ex.dataset.explain + '</small>' : '');
+    // one try only: lock the question and show which option was right
+    ex.querySelectorAll('input').forEach(i => i.disabled = true);
+    btn.disabled = true;
+    if (ex.dataset.type !== 'gap') ex.querySelectorAll('.opt').forEach(o => {
+      const i = o.querySelector('input');
+      if (i.value === ex.dataset.answer) o.classList.add('right'); else if (i.checked) o.classList.add('wrong');
+    });
   });
 });
 document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));

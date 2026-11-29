@@ -163,6 +163,11 @@ textarea.dr-in { resize: vertical; line-height: 1.45; }
 .dr-built button.dragging, .dr-words button.dragging { opacity: .45; pointer-events: none; }
 .dr-heard { margin-top: .8rem; line-height: 1.5; }
 .dr-heard mark { background: #d9ecd9; color: inherit; padding: 0 .15em; border-radius: 3px; font-weight: 700; }
+.ex .opt.right span { color: #2f6b3f; font-weight: 700; }
+.ex .opt.right span::after { content: " ✓"; }
+.ex .opt.wrong span { color: #b3412e; text-decoration: line-through; }
+.ex button:disabled { opacity: .45; cursor: default; }
+.ex input:disabled + span { cursor: default; }
 .dr-hint { font-family: var(--font-fun); font-size: 1.15rem; letter-spacing: .05em; color: var(--accent); }
 .dr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .dr-actions .btn { margin: 0; }
