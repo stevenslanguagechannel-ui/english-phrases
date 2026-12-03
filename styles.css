@@ -234,3 +234,22 @@ button.linkish { font: inherit; font-size: .9rem; background: none; border: 0; c
 .talk-card small { display: block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .talk-card img { width: 80px; border-radius: 12px; } .talk-card b { display: block; font: 700 1.25rem/1.25 var(--font-fun); } .talk-card p { margin: 2px 0 8px; color: var(--ink-2); }
 @media (max-width: 520px) { .tk-st { width: 96px; } .tk-bubble { font-size: 1.05rem; margin-bottom: 24px; } }
+
+header.top .wrap { flex-wrap: wrap; row-gap: 4px; }
+@media (max-width: 600px) { header.top nav { margin-left: 0; width: 100%; } }
+.sp-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 8px; }
+.sp-topic { font: 700 1rem/1.25 var(--font-fun); padding: 12px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }
+.sp-topic:hover, .sp-topic:focus-visible { border-color: var(--accent); outline: none; }
+.sp-clock { font-size: 1.05rem; } .sp-clock b { font: 700 1.6rem var(--font-fun); color: var(--accent); }
+.ls-track { margin: 8px 0 28px; }
+.ls-track h2 { font: 700 1.5rem var(--font-fun); margin: 0 0 4px; }
+.ls-track > p { margin: 0 0 12px; color: var(--ink-2); }
+.ls-block { margin: 18px 0; }
+.ls-block h3 { font: 700 1.2rem var(--font-fun); margin: 0 0 6px; }
+.ls-block ul { margin: 6px 0; padding-left: 1.2rem; } .ls-block li { margin: 4px 0; }
+.ls-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95rem; }
+.ls-table th, .ls-table td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.ls-table th { background: var(--tint); }
+.ls-mist { list-style: none; padding: 0; } .ls-mist li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+.ls-mist s { color: #b3412e; } .ls-mist b { color: var(--accent); } .ls-mist small { display: block; color: var(--muted); }
+.ex .fix { width: 100%; font: inherit; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }

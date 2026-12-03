@@ -1,4 +1,8 @@
 const norm = s => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
+// typed answers: contractions count the same as the full form ("doesn't" = "does not", "it's" = "it is")
+const canon = s => norm(s).replace(/\bwon't\b/g, 'will not').replace(/\bcan't\b/g, 'can not').replace(/\bcannot\b/g, 'can not').replace(/\bshan't\b/g, 'shall not')
+  .replace(/n't\b/g, ' not').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will').replace(/\bi'm\b/g, 'i am').replace(/'d\b/g, ' would')
+  .replace(/\b(it|that|there|he|she|what|where|who|here)'s\b/g, '$1 is').replace(/\s+/g, ' ').trim();
 document.querySelectorAll('.ex').forEach(ex => {
   const btn = ex.querySelector('button'), fb = ex.querySelector('.fb');
   if (!btn || ex.classList.contains('speak')) return;
@@ -7,7 +11,7 @@ document.querySelectorAll('.ex').forEach(ex => {
     if (ex.dataset.type === 'gap') {
       const v = norm(ex.querySelector('input').value);
       picked = v.length > 0;
-      ok = JSON.parse(ex.dataset.answers).some(a => norm(a) === v);
+      ok = JSON.parse(ex.dataset.answers).some(a => canon(a) === canon(v));
     } else {
       const c = ex.querySelector('input:checked');
       picked = !!c;
